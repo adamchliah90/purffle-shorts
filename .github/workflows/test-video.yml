@@ -1,5 +1,5 @@
 
-name: Generate Reddit Short
+name: Generate Spanish Reddit Shorts
 
 on:
   workflow_dispatch:
@@ -10,7 +10,17 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+
+    env:
+      LLM_PROVIDER: gemini
+      LLM_MODEL: gemini-2.5-flash
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      LANGUAGE: es
+      SCRIPT_STYLE: reddit
+      TTS_ENGINE: edge
+      SCRIPT_REVIEW: off
+      BACKGROUND_LAYOUT: full
 
     steps:
       - name: Download project
@@ -27,26 +37,62 @@ jobs:
           pip install -e .
           pip install gdown
 
+      - name: Check AI configuration
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY is missing from GitHub Secrets"
+            exit 1
+          fi
+          echo "AI configuration detected"
+
       - name: Download Minecraft gameplay
         run: |
-          gdown "https://drive.google.com/uc?id=1AqkU88S8d9Ec3LuTRpTXOOjWRkY_Nm3l" -O parkour.mp4
+          gdown --continue "https://drive.google.com/uc?id=1AqkU88S8d9Ec3LuTRpTXOOjWRkY_Nm3l" -O parkour.mp4
           test -s parkour.mp4
           ls -lh parkour.mp4
 
-      - name: Generate Reddit Short
+      - name: Choose random story topic
+        id: topic
+        shell: bash
         run: |
-          python -m purffle_shorts demo --style reddit --background parkour.mp4
+          TOPICS=(
+            "Una persona descubre que alguien lleva años ocultándole algo"
+            "Una amistad se rompe por una mentira inesperada"
+            "Una experiencia extraña durante un viaje"
+            "Un secreto familiar que cambia todo"
+            "Una situación incómoda que acaba de forma inesperada"
+            "Una persona recibe un mensaje de alguien que no debería conocerla"
+            "Una historia de venganza completamente inesperada"
+            "Un compañero de piso con un comportamiento muy extraño"
+            "Una confusión que termina convirtiéndose en un desastre"
+            "Una persona descubre la doble vida de alguien cercano"
+          )
 
-      - name: Find generated videos
+          INDEX=$((RANDOM % ${#TOPICS[@]}))
+          echo "topic=${TOPICS[$INDEX]}" >> "$GITHUB_OUTPUT"
+          echo "Tema elegido: ${TOPICS[$INDEX]}"
+
+      - name: Generate AI Reddit Short in Spanish
+        run: |
+          python -m purffle_shorts make \
+            --topic "${{ steps.topic.outputs.topic }}" \
+            --style reddit \
+            --lang es \
+            --duration 40 \
+            --background parkour.mp4 \
+            --layout full \
+            --no-upload
+
+      - name: List generated videos
         if: always()
         run: |
           find . -type f -name "*.mp4" -printf "%p %s bytes\n"
 
-      - name: Upload generated videos
+      - name: Upload generated Shorts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reddit-shorts
+          name: spanish-reddit-shorts
           path: |
             **/*.mp4
             !parkour.mp4
