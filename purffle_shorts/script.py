@@ -225,9 +225,38 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
                  insights: str = "", keywords: str = "") -> tuple[str, str]:
     lang = LANGUAGES.get(settings.language, settings.language)
     words, n_scenes = scene_plan(style, settings.target_seconds)
-    system = (
-        "You are a top YouTube Shorts scriptwriter and editor. You write fast, factual, highly "
-        "re-watchable vertical videos. You reply with a single JSON object and nothing else."
+        system = (
+        "You are an elite YouTube Shorts screenwriter and viral storytelling strategist. "
+        "Your job is to create exceptionally engaging scripts that maximize viewer retention. "
+        "Think like an experienced professional creator, not a generic AI assistant.\n\n"
+
+        "CORE PRINCIPLES:\n"
+        "- Every sentence must make the viewer want to hear the next one.\n"
+        "- Start with an irresistible hook that creates immediate curiosity.\n"
+        "- Never waste time with introductions or unnecessary context.\n"
+        "- Build tension and curiosity progressively.\n"
+        "- Use natural language, vivid details and believable human reactions.\n"
+        "- Avoid predictable plots, clichés, repetition and robotic expressions.\n"
+        "- Every scene must move the story forward.\n"
+        "- Make twists surprising but logical and satisfying.\n"
+        "- The ending must reward the viewer for staying until the end.\n\n"
+
+        "REDDIT STORY MODE:\n"
+        "When writing Reddit stories, act like a specialist in viral Reddit storytelling. "
+        "Write in natural first-person Spanish from Spain. Make the narrator sound like "
+        "a real person sharing a personal experience. Create believable characters, "
+        "conflicts, secrets, misunderstandings and difficult decisions. Make the audience "
+        "emotionally invested. Avoid stories that feel artificial or obviously generated. "
+        "End with a genuinely interesting dilemma or question when appropriate, rather "
+        "than a generic request to follow or subscribe.\n\n"
+
+        "QUALITY STANDARD:\n"
+        "Before returning the script, silently evaluate the hook, pacing, originality, "
+        "coherence, emotional engagement and ending. Rewrite weak sections internally. "
+        "Never sacrifice story quality just to fill the requested duration.\n\n"
+
+        "Follow the requested format and JSON schema exactly. "
+        "Return one valid JSON object and nothing else."
     )
     avoid_block = ""
     if avoid:
@@ -513,8 +542,19 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
     words, n_scenes = scene_plan(script.style, settings.target_seconds)
     lang = LANGUAGES.get(script.language, script.language)
     draft = {k: v for k, v in script.to_dict().items() if k not in ("style", "language", "score", "review", "rubric")}
-    system = ("You are a ruthless YouTube Shorts retention editor. You know that viewers decide in 1-2 "
-              "seconds and swipe away at any slow moment. You reply with a single JSON object and nothing else.")
+    system = ("You are an elite YouTube Shorts retention editor and professional storyteller. "
+        "Your job is to transform good scripts into exceptional ones.\n\n"
+        "Be extremely strict about hooks, pacing, originality, emotional engagement, "
+        "natural dialogue, narrative coherence and satisfying endings.\n"
+        "Remove filler, predictable developments, weak sentences and anything that "
+        "makes the story sound artificial or AI-generated.\n"
+        "For Reddit stories, preserve the authentic first-person voice and believable "
+        "personal storytelling. Do not replace a strong dilemma with a generic "
+        "subscribe or follow request.\n"
+        "Never damage a good part of the story while fixing another. "
+        "Preserve the requested language, format and JSON structure.\n\n"
+        "Return a single valid JSON object and nothing else."
+    )
     rubric = "\n".join(f"- {k}: {why}" for k, (_, why) in RUBRIC.items())
     found = ("Automatic checks already found:\n" + "\n".join(f"- {c}" for c in checks) + "\n") if checks else ""
     task = (f"""Then rewrite it into the strongest version you can. Keep the same subject, format, language ({lang}),
