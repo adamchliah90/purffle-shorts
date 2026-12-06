@@ -35,7 +35,7 @@ log = logging.getLogger("purffle")
 
 # Hand-picked, natural-sounding default voices per language (edge-tts). Override with TTS_VOICE.
 EDGE_VOICES = {
-    "en": "en-US-AndrewMultilingualNeural", "es": "es-MX-JorgeNeural", "fr": "fr-FR-HenriNeural",
+    "en": "en-US-AndrewMultilingualNeural", "es": "es-ES-AlvaroNeural", "fr": "fr-FR-HenriNeural",
     "de": "de-DE-ConradNeural", "it": "it-IT-DiegoNeural", "pt": "pt-BR-AntonioNeural",
     "hi": "hi-IN-MadhurNeural", "ta": "ta-IN-ValluvarNeural", "te": "te-IN-MohanNeural",
     "bn": "bn-IN-BashkarNeural", "mr": "mr-IN-ManoharNeural", "ur": "ur-PK-AsadNeural",
