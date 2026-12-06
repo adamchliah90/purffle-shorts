@@ -21,7 +21,7 @@ jobs:
       TTS_ENGINE: edge
       TTS_VOICE: es-ES-AlvaroNeural
       TTS_RATE: "+0%"
-      SCRIPT_REVIEW: off
+      SCRIPT_REVIEW: rewrite\n      SCRIPT_REVIEW_ROUNDS: 1\n      SCRIPT_TARGET_SCORE: 82
       BACKGROUND_LAYOUT: full
 
     steps:
@@ -53,26 +53,28 @@ jobs:
           test -s parkour.mp4
           ls -lh parkour.mp4
 
-      - name: Choose random story topic
+      - name: Choose a grounded story premise
         id: topic
         shell: bash
         run: |
           TOPICS=(
-            "Una persona descubre que alguien lleva años ocultándole algo"
-            "Una amistad se rompe por una mentira inesperada"
-            "Una experiencia extraña durante un viaje"
-            "Un secreto familiar que cambia todo"
-            "Una situación incómoda que acaba de forma inesperada"
-            "Una persona recibe un mensaje de alguien que no debería conocerla"
-            "Una historia de venganza completamente inesperada"
-            "Un compañero de piso con un comportamiento muy extraño"
-            "Una confusión que termina convirtiéndose en un desastre"
-            "Una persona descubre la doble vida de alguien cercano"
+            "Una amistad de años se rompe cuando uno descubre que el otro lleva meses mintiéndole sobre algo importante"
+            "Dos hermanos discuten por cómo cuidar a un familiar y sale a la luz un resentimiento antiguo"
+            "Una persona presta dinero a un amigo y descubre que la explicación para no devolverlo no encaja"
+            "Un compañero de trabajo se atribuye el mérito de algo que hizo otra persona y esta debe decidir cómo demostrarlo"
+            "Una pareja discute por un mensaje aparentemente inocente que revela un problema de confianza anterior"
+            "Un vecino acusa a alguien de algo que no ha hecho y la situación empeora por un malentendido"
+            "Un grupo de amigos deja de invitar a una persona y esta descubre el motivo, que no es el que imaginaba"
+            "Una persona pone un límite a un familiar que siempre le pide favores y la familia toma partido"
+            "Dos amigos cuentan versiones distintas de una misma discusión y ambas parecen tener parte de razón"
+            "Alguien descubre que un compañero ha estado ocultando un error que puede perjudicar a todo el equipo"
+            "Una persona encuentra un recibo o mensaje que contradice una explicación de alguien cercano"
+            "Un favor pequeño se convierte en un conflicto porque una persona da por hecho que la otra siempre estará disponible"
           )
 
           INDEX=$((RANDOM % ${#TOPICS[@]}))
           echo "topic=${TOPICS[$INDEX]}" >> "$GITHUB_OUTPUT"
-          echo "Tema elegido: ${TOPICS[$INDEX]}"
+          echo "Premisa elegida: ${TOPICS[$INDEX]}"
 
       - name: Generate AI Reddit Short in Spanish
         run: |
