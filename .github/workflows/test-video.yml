@@ -31,12 +31,24 @@ jobs:
         run: |
           gdown "https://drive.google.com/uc?id=1AqkU88S8d9Ec3LuTRpTXOOjWRkY_Nm3l" -O parkour.mp4
           test -s parkour.mp4
+          ls -lh parkour.mp4
 
       - name: Generate Reddit Short
         run: |
           python -m purffle_shorts demo --style reddit --background parkour.mp4
 
-      - name: Show generated files
+      - name: Find generated videos
         if: always()
         run: |
           find . -type f -name "*.mp4" -printf "%p %s bytes\n"
+
+      - name: Upload generated videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reddit-shorts
+          path: |
+            **/*.mp4
+            !parkour.mp4
+          if-no-files-found: warn
+          retention-days: 3
