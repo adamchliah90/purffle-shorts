@@ -19,6 +19,8 @@ jobs:
       LANGUAGE: es
       SCRIPT_STYLE: reddit
       TTS_ENGINE: edge
+      TTS_VOICE: es-ES-AlvaroNeural
+      TTS_RATE: "+0%"
       SCRIPT_REVIEW: off
       BACKGROUND_LAYOUT: full
 
