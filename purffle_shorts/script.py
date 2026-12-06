@@ -40,9 +40,8 @@ STYLES = {
                 "answers with surprising, specific facts. The last line is a punchline.",
     "chat": "A text-message conversation between A and B that tells a gripping story in real time, with "
             "a twist near the end. Written exactly like real texts: short, casual, emotional.",
-    "reddit": "A first-person story told like a viral Reddit post (a confession, an 'am I wrong?' or a 'today I "
-              "messed up'). Scene 1 is the post's title, read aloud; the rest is the story in casual first "
-              "person, building to a twist or an update at the end.",
+    "reddit": "A believable first-person Reddit-style story about a recognisable human conflict, with "
+              "a strong hook, connected escalation and a meaningful dilemma or earned payoff.",
 }
 MULTI_SPEAKER = {"dialogue", "chat"}
 CARD_STYLES = {"reddit"}                  # single narrator, but the cast names the community and the poster
@@ -217,7 +216,8 @@ def _format_rules(style: str) -> str:
                 "Spell things out for the voice (\"Am I wrong for\", not \"AITA\"; no abbreviations like TIFU).\n"
                 "- cast: [a fitting community name starting with r/ (e.g. r/confessions, r/pettyrevenge), "
                 "a made-up username starting with u/]. hook_text is not shown for this format.\n"
-                "- Fiction written like a real post: invent every person, never name real people. No emojis.\n")
+                "- Fiction written like a real post: invent every person, never name real people. No emojis.\n"
+                "- The story must be plausible everyday drama, not an absurd stunt. Build to a meaningful choice, consequence or earned revelation; never force a twist.\n")
     return "- speaker is always \"A\" (one narrator). cast: [\"Narrator\"].\n"
 
 
