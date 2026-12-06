@@ -225,7 +225,7 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
                  insights: str = "", keywords: str = "") -> tuple[str, str]:
     lang = LANGUAGES.get(settings.language, settings.language)
     words, n_scenes = scene_plan(style, settings.target_seconds)
-        system = (
+    system = (
         "You are an elite YouTube Shorts screenwriter and viral storytelling strategist. "
         "Your job is to create exceptionally engaging scripts that maximize viewer retention. "
         "Think like an experienced professional creator, not a generic AI assistant.\n\n"
