@@ -277,6 +277,7 @@ Language: {lang} for narration, title, hook_text, cast and description. search_q
 {_format_rules(style)}- Scene 1 is the hook: a bold claim or question that stops the scroll in under 2 seconds. Never "In this video", never a greeting.
 - Every line earns its place: concrete details, numbers, names. Only well-established facts; no made-up statistics.
 - The last scene lands the payoff, then a short call to action (max 8 words), e.g. asking viewers to comment or follow.
+- Write punctuation for natural spoken rhythm: commas for brief breaths, full stops for clear pauses, and occasional ellipses (...) before a reveal. Use punctuation where a human storyteller would pause; do not make every sentence run together.
 - Narration is spoken by a voice: no emojis, hashtags, labels, brackets or stage directions.
 - search_query: 1-4 English words describing concrete, filmable stock footage for that scene (e.g. "octopus underwater", "old library books"). No abstract words.
 - image_prompt: one vivid English sentence for an AI image of that scene, no text or letters in the image.
