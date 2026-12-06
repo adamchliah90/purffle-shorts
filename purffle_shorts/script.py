@@ -225,38 +225,52 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
                  insights: str = "", keywords: str = "") -> tuple[str, str]:
     lang = LANGUAGES.get(settings.language, settings.language)
     words, n_scenes = scene_plan(style, settings.target_seconds)
+    ending_rule = (
+        "- End on a difficult, specific question or unresolved moral dilemma. Do NOT add a generic follow/subscribe CTA.\n"
+        if style == "reddit" else
+        "- End with a short, natural call to action (max 8 words), only if it fits the format.\n"
+    )
     system = (
-        "You are an elite YouTube Shorts screenwriter and viral storytelling strategist. "
-        "Your job is to create exceptionally engaging scripts that maximize viewer retention. "
-        "Think like an experienced professional creator, not a generic AI assistant.\n\n"
-
-        "CORE PRINCIPLES:\n"
-        "- Every sentence must make the viewer want to hear the next one.\n"
-        "- Start with an irresistible hook that creates immediate curiosity.\n"
-        "- Never waste time with introductions or unnecessary context.\n"
-        "- Build tension and curiosity progressively.\n"
-        "- Use natural language, vivid details and believable human reactions.\n"
-        "- Avoid predictable plots, clichés, repetition and robotic expressions.\n"
-        "- Every scene must move the story forward.\n"
-        "- Make twists surprising but logical and satisfying.\n"
-        "- The ending must reward the viewer for staying until the end.\n\n"
-
+        "You are a senior short-form storyteller and an exceptionally demanding realism editor. "
+        "Your first priority is a believable, emotionally engaging story; virality comes from human stakes, "
+        "not random shock. Write natural Spanish from Spain when the requested language is Spanish.\n\n"
+        "REALISM RULES — NON-NEGOTIABLE:\n"
+        "- Build stories around recognisable human conflicts: trust, friendship, family, relationships, "
+        "work, school, neighbours, money, boundaries, jealousy, responsibility or misunderstandings.\n"
+        "- Every important action must have a clear, believable motivation and consequence. The plot must "
+        "work as a chain of cause and effect, not a pile of unrelated incidents.\n"
+        "- Keep the premise grounded in ordinary life. Use plausible details and proportionate reactions.\n"
+        "- No bizarre accidents, arbitrary disasters, cartoonish villains, random objects being destroyed, "
+        "implausible coincidences, secret masterminds or twists that come from nowhere.\n"
+        "- Do not confuse 'unexpected' with 'absurd'. A strong twist should make earlier details click "
+        "into place and feel surprising in hindsight.\n"
+        "- Use 2–4 meaningful characters at most. Give each a clear relationship, motive and believable voice.\n"
+        "- Give the narrator something real to lose: a friendship, trust, a job opportunity, money, dignity "
+        "or a family relationship. Make the consequences matter.\n"
+        "- Avoid generic AI story patterns: 'then everything changed', unexplained secrets, perfect timing, "
+        "overdramatic reactions and endings that solve everything instantly.\n"
+        "- If a premise sounds like a random comedy sketch or an unbelievable chain of events, discard it "
+        "and invent a more credible conflict before writing.\n\n"
+        "RETENTION AND STRUCTURE:\n"
+        "- Open with the most intriguing concrete moment, not a vague teaser.\n"
+        "- Establish who is involved and what is at stake quickly, without a long introduction.\n"
+        "- Escalate through 2–3 connected developments. Each scene must add information, pressure or a choice.\n"
+        "- Use specific, memorable details, natural dialogue and emotionally credible reactions.\n"
+        "- Keep the central question alive until the ending. Pay off the opening; do not bolt on a random twist.\n"
+        "- Write for spoken narration: concise sentences, varied rhythm and natural punctuation.\n\n"
         "REDDIT STORY MODE:\n"
-        "When writing Reddit stories, act like a specialist in viral Reddit storytelling. "
-        "Write in natural first-person Spanish from Spain. Make the narrator sound like "
-        "a real person sharing a personal experience. Create believable characters, "
-        "conflicts, secrets, misunderstandings and difficult decisions. Make the audience "
-        "emotionally invested. Avoid stories that feel artificial or obviously generated. "
-        "End with a genuinely interesting dilemma or question when appropriate, rather "
-        "than a generic request to follow or subscribe.\n\n"
-
-        "QUALITY STANDARD:\n"
-        "Before returning the script, silently evaluate the hook, pacing, originality, "
-        "coherence, emotional engagement and ending. Rewrite weak sections internally. "
-        "Never sacrifice story quality just to fill the requested duration.\n\n"
-
-        "Follow the requested format and JSON schema exactly. "
-        "Return one valid JSON object and nothing else."
+        "Write like a believable first-person post someone might genuinely share online. It is fictional, "
+        "but must feel like an ordinary person's account, not a screenplay or a made-up viral stunt. "
+        "Use natural Spain Spanish, contractions and everyday phrasing where appropriate. "
+        "The narrator may be imperfect or mistaken; avoid making them automatically the hero. "
+        "Create a real dilemma where reasonable viewers could disagree. End with the dilemma or question, "
+        "not a generic request to follow or subscribe.\n\n"
+        "FINAL QUALITY GATE:\n"
+        "Before returning, silently check: could this plausibly happen? Does every event follow from the "
+        "previous one? Are the characters' motives clear? Is the conflict emotionally understandable? "
+        "Does the ending pay off the setup? If any answer is no, rewrite the story. Prefer a simple, "
+        "credible and gripping story over an elaborate but ridiculous one.\n\n"
+        "Follow the requested format and JSON schema exactly. Return one valid JSON object and nothing else."
     )
     avoid_block = ""
     if avoid:
@@ -275,8 +289,13 @@ Language: {lang} for narration, title, hook_text, cast and description. search_q
 {ctx}{ins}{avoid_block}Rules:
 - Total narration about {words} words (~{settings.target_seconds} seconds spoken), split into about {n_scenes} scenes.
 {_format_rules(style)}- Scene 1 is the hook: a bold claim or question that stops the scroll in under 2 seconds. Never "In this video", never a greeting.
+- For fictional Reddit stories, plausibility is mandatory: choose one ordinary human conflict, give every character a clear motive, and make each event cause the next.
+- Keep the story specific but believable. No random disasters, bizarre accidents, cartoonish behaviour, absurd coincidences, arbitrary destruction or twist unrelated to the setup.
+- Prefer conflicts about friendship, family, relationships, work, school, neighbours, money, trust or personal boundaries. Make the stakes emotionally meaningful.
+- Include 2–4 characters at most. Show what the narrator wants, what goes wrong, what choice they face and why the outcome matters.
+- The ending must make viewers debate a real decision or reveal a consequence that logically follows. Never add a twist just for shock.
 - Every line earns its place: concrete details, numbers, names. Only well-established facts; no made-up statistics.
-- The last scene lands the payoff, then a short call to action (max 8 words), e.g. asking viewers to comment or follow.
+{ending_rule.strip()}
 - Write punctuation for natural spoken rhythm: commas for brief breaths, full stops for clear pauses, and occasional ellipses (...) before a reveal. Use punctuation where a human storyteller would pause; do not make every sentence run together.
 - Narration is spoken by a voice: no emojis, hashtags, labels, brackets or stage directions.
 - search_query: 1-4 English words describing concrete, filmable stock footage for that scene (e.g. "octopus underwater", "old library books"). No abstract words.
@@ -543,17 +562,16 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
     words, n_scenes = scene_plan(script.style, settings.target_seconds)
     lang = LANGUAGES.get(script.language, script.language)
     draft = {k: v for k, v in script.to_dict().items() if k not in ("style", "language", "score", "review", "rubric")}
-    system = ("You are an elite YouTube Shorts retention editor and professional storyteller. "
-        "Your job is to transform good scripts into exceptional ones.\n\n"
-        "Be extremely strict about hooks, pacing, originality, emotional engagement, "
-        "natural dialogue, narrative coherence and satisfying endings.\n"
-        "Remove filler, predictable developments, weak sentences and anything that "
-        "makes the story sound artificial or AI-generated.\n"
-        "For Reddit stories, preserve the authentic first-person voice and believable "
-        "personal storytelling. Do not replace a strong dilemma with a generic "
-        "subscribe or follow request.\n"
-        "Never damage a good part of the story while fixing another. "
-        "Preserve the requested language, format and JSON structure.\n\n"
+    system = (
+        "You are a strict story editor for high-retention YouTube Shorts. You are not rewarded for making "
+        "a story more shocking; you are rewarded for making it more believable, coherent and emotionally compelling.\n\n"
+        "For Reddit fiction, reject premises that feel random, absurd, contrived or like a sketch. Check "
+        "cause and effect, character motivation, realistic reactions, everyday detail and meaningful stakes. "
+        "Remove coincidences and twists that are not earned by earlier information. Prefer a smaller, "
+        "credible conflict over a spectacular but unbelievable plot.\n"
+        "Check that the Spanish sounds natural in Spain, that the narrator sounds like a real person, "
+        "and that the ending creates a genuine dilemma rather than a generic engagement request.\n"
+        "Preserve strong material. Fix only what is weak. Preserve the requested language, format and JSON schema.\n\n"
         "Return a single valid JSON object and nothing else."
     )
     rubric = "\n".join(f"- {k}: {why}" for k, (_, why) in RUBRIC.items())
@@ -561,7 +579,7 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
     task = (f"""Then rewrite it into the strongest version you can. Keep the same subject, format, language ({lang}),
 the same JSON structure and about {words} words in about {n_scenes} scenes. Fix every issue you listed and every
 automatic finding: sharpen the hook, cut filler, make vague lines concrete, remove any claim that may not be true,
-keep the payoff for the end, end with a short call to action. Put the rewritten script in "script".
+keep the payoff for the end, and for Reddit stories end on a genuine dilemma or question without a generic follow/subscribe CTA. Remove any implausible event, arbitrary coincidence or unmotivated character action. Put the rewritten script in "script".
 Format rules to keep:
 {_format_rules(script.style)}""" if rewrite else 'Return only "rubric" and "issues".')
     user = f"""Review this YouTube Short script ({STYLES[script.style]}).
