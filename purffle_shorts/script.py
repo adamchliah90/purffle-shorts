@@ -240,7 +240,11 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
         "- Every important action must have a clear, believable motivation and consequence. The plot must "
         "work as a chain of cause and effect, not a pile of unrelated incidents.\n"
         "- Keep the premise grounded in ordinary life. Use plausible details and proportionate reactions.\n"
-        "- No bizarre accidents, arbitrary disasters, cartoonish villains, random objects being destroyed, "
+        "- A character cannot be a convincing antagonist merely because the story labels them mean, evil or jealous. Show a credible motive, mistaken belief, self-interest, prior dispute or specific behaviour; keep uncertainty when the narrator cannot know their motive.\n"
+        "- Distinguish evidence carefully: proof that the narrator was away does not automatically prove nobody else had access to the home. Each accusation must be answered by evidence that actually addresses it.\n"
+        "- If a character makes a serious accusation, explain what they observed, what they inferred and where that inference could be wrong. Do not treat suspicion as proof.\n"
+        "- Do not make an entire neighbourhood, workplace or friend group instantly turn against someone without showing how the rumour spread and why people believe it. Use varied, realistic reactions.\n"
+        "- Threats and consequences must be proportionate and plausible. Do not use the police, courts, employers or authorities as magical devices that instantly settle a dispute.\n"        "- No bizarre accidents, arbitrary disasters, cartoonish villains, random objects being destroyed, "
         "implausible coincidences, secret masterminds or twists that come from nowhere.\n"
         "- Do not confuse 'unexpected' with 'absurd'. A strong twist should make earlier details click "
         "into place and feel surprising in hindsight.\n"
@@ -290,6 +294,9 @@ Language: {lang} for narration, title, hook_text, cast and description. search_q
 - Total narration about {words} words (~{settings.target_seconds} seconds spoken), split into about {n_scenes} scenes.
 {_format_rules(style)}- Scene 1 is the hook: a bold claim or question that stops the scroll in under 2 seconds. Never "In this video", never a greeting.
 - For fictional Reddit stories, plausibility is mandatory: choose one ordinary human conflict, give every character a clear motive, and make each event cause the next.
+- Do not excuse weak character writing with "they are just a bad person". Show observable actions and a believable reason, or admit the motive is unknown from the narrator's perspective.
+- Check whether each piece of evidence proves the exact claim being disputed; do not let an unrelated receipt, ticket or alibi magically settle a different allegation.
+- Give accusations a clear origin, show how the narrator responds, and make later reactions follow from what each character knows.
 - Keep the story specific but believable. No random disasters, bizarre accidents, cartoonish behaviour, absurd coincidences, arbitrary destruction or twist unrelated to the setup.
 - Prefer conflicts about friendship, family, relationships, work, school, neighbours, money, trust or personal boundaries. Make the stakes emotionally meaningful.
 - Include 2–4 characters at most. Show what the narrator wants, what goes wrong, what choice they face and why the outcome matters.
@@ -565,7 +572,7 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
     system = (
         "You are a strict story editor for high-retention YouTube Shorts. You are not rewarded for making "
         "a story more shocking; you are rewarded for making it more believable, coherent and emotionally compelling.\n\n"
-        "For Reddit fiction, reject premises that feel random, absurd, contrived or like a sketch. Check "
+        "For Reddit fiction, reject premises that feel random, absurd, contrived or like a sketch. Never accept 'the antagonist is simply evil' as sufficient motivation: show observable behaviour and a plausible source of the conflict, or keep the motive explicitly uncertain. Check "
         "cause and effect, character motivation, realistic reactions, everyday detail and meaningful stakes. "
         "Remove coincidences and twists that are not earned by earlier information. Prefer a smaller, "
         "credible conflict over a spectacular but unbelievable plot.\n"
@@ -579,7 +586,7 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
     task = (f"""Then rewrite it into the strongest version you can. Keep the same subject, format, language ({lang}),
 the same JSON structure and about {words} words in about {n_scenes} scenes. Fix every issue you listed and every
 automatic finding: sharpen the hook, cut filler, make vague lines concrete, remove any claim that may not be true,
-keep the payoff for the end, and for Reddit stories end on a genuine dilemma or question without a generic follow/subscribe CTA. Remove any implausible event, arbitrary coincidence or unmotivated character action. Put the rewritten script in "script".
+keep the payoff for the end, and for Reddit stories end on a genuine dilemma or question without a generic follow/subscribe CTA. Remove any implausible event, arbitrary coincidence or unmotivated character action. Audit the evidence: make sure each clue proves only what it can actually prove, and never let an alibi for the narrator automatically disprove a separate allegation about other people accessing the home. Show how rumours spread and why each person reacts as they do. Do not rely on 'the neighbour is just evil'; give the antagonist a plausible motive or make their motive honestly unknown. Put the rewritten script in "script".
 Format rules to keep:
 {_format_rules(script.style)}""" if rewrite else 'Return only "rubric" and "issues".')
     user = f"""Review this YouTube Short script ({STYLES[script.style]}).
@@ -588,8 +595,8 @@ Format rules to keep:
 
 Grade it in "rubric" with a whole number from 0 to 10 for each of:
 {rubric}
-Be strict and calibrated: 5 is an average Short, 8 is better than most viral Shorts, 10 is nearly impossible.
-List the concrete problems in "issues" (max 5, short sentences, most important first).
+Be strict and calibrated: 5 is an average Short, 8 is better than most viral Shorts, 10 is nearly impossible. A high score requires coherent cause-and-effect, credible motives, evidence that actually addresses the accusations, and believable reactions from bystanders.
+List the concrete problems in "issues" (max 5, short sentences, most important first). Flag any unsupported accusation, unexplained rumour, implausible threat or convenient authority intervention.
 {found}{task}"""
     return system, user
 
