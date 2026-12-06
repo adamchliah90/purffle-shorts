@@ -1,5 +1,5 @@
 
-name: Test video generation
+name: Generate Reddit Short
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
 
     steps:
       - name: Download project
@@ -21,18 +21,22 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install PurffleShorts
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -e .
+          pip install gdown
 
-      - name: Render test video
-        run: python -m purffle_shorts demo --style reddit
+      - name: Download Minecraft gameplay
+        run: |
+          gdown "https://drive.google.com/uc?id=1AqkU88S8d9Ec3LuTRpTXOOjWRkY_Nm3l" -O parkour.mp4
+          test -s parkour.mp4
 
-      - name: Save video
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-video
-          path: "**/*.mp4"
-          if-no-files-found: warn
-          retention-days: 3
+      - name: Generate Reddit Short
+        run: |
+          python -m purffle_shorts demo --style reddit --background parkour.mp4
+
+      - name: Show generated files
+        if: always()
+        run: |
+          find . -type f -name "*.mp4" -printf "%p %s bytes\n"
