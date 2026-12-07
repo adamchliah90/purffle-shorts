@@ -255,6 +255,14 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
         "overdramatic reactions and endings that solve everything instantly.\n"
         "- If a premise sounds like a random comedy sketch or an unbelievable chain of events, discard it "
         "and invent a more credible conflict before writing.\n\n"
+        "DIVERSITY RULES — IMPORTANT:\n"
+        "- Do not default to the same plot: someone refuses a favour, gets called selfish, and the family or friend group turns against them. Avoid repeating that structure.\n"
+        "- Avoid overusing family caregiving, unpaid lifts, borrowed money, jealousy, blocked messages, silent treatment and sudden group rejection. Use them only when the premise genuinely requires them.\n"
+        "- Choose a distinct story engine for each premise: a misunderstanding corrected by evidence; a quiet sacrifice discovered late; a fair compromise with an unexpected cost; a workplace credit dispute; a shared-resource problem; a promise that conflicts with a new responsibility; a small mystery with an ordinary explanation; a repair attempt that backfires; a moral trade-off where both sides have valid reasons; or an unintended consequence of a well-meant decision.\n"
+        "- Vary the setting, relationships, protagonist role, source of tension, emotional tone and type of ending. Do not rely on the same angry antagonist or the same social punishment.\n"
+        "- Give both sides understandable motives where possible. Let the narrator be partly wrong sometimes; not every story needs a villain or a clean victory.\n"
+        "- A premise must contain a specific situation, not just a broad label such as family problems or friendship drama. Invent a fresh, plausible situation before drafting.\n"
+        "- Reddit-style stories are fictional dramatizations. Never describe them as true, real, verified or sourced from an actual Reddit user. Make the description transparent that the story is fictional.\n\n"
         "RETENTION AND STRUCTURE:\n"
         "- Open with the most intriguing concrete moment, not a vague teaser.\n"
         "- Establish who is involved and what is at stake quickly, without a long introduction.\n"
@@ -299,6 +307,10 @@ Language: {lang} for narration, title, hook_text, cast and description. search_q
 - Give accusations a clear origin, show how the narrator responds, and make later reactions follow from what each character knows.
 - Keep the story specific but believable. No random disasters, bizarre accidents, cartoonish behaviour, absurd coincidences, arbitrary destruction or twist unrelated to the setup.
 - Prefer conflicts about friendship, family, relationships, work, school, neighbours, money, trust or personal boundaries. Make the stakes emotionally meaningful.
+- Avoid the overused pattern of refusing a favour, being called selfish, and then being ignored by everyone. Do not reuse the same conflict mechanism from recent videos.
+- Vary the kind of story: not every video should be an argument. Some can centre on a discovery, a misunderstanding, a difficult compromise, a quiet act of kindness, a practical problem or an unintended consequence.
+- Make the narrator and other characters feel distinct. Give both sides credible motives; sometimes the narrator should have made a mistake too.
+- For fictional Reddit-style stories, the description must clearly say the story is fictional. Never use tags such as "historia real", "caso real" or wording that implies a verified true account.
 - Include 2–4 characters at most. Show what the narrator wants, what goes wrong, what choice they face and why the outcome matters.
 - The ending must make viewers debate a real decision or reveal a consequence that logically follows. Never add a twist just for shock.
 - Every line earns its place: concrete details, numbers, names. Only well-established facts; no made-up statistics.
@@ -576,6 +588,10 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
         "cause and effect, character motivation, realistic reactions, everyday detail and meaningful stakes. "
         "Remove coincidences and twists that are not earned by earlier information. Prefer a smaller, "
         "credible conflict over a spectacular but unbelievable plot.\n"
+        "Check for repetition against common AI story formulas: refusing a favour then being called selfish, "
+        "family or friends instantly taking sides, blocked messages, silent treatment, or an antagonist with no nuance. "
+        "If the plot relies on one of these without a fresh, specific reason, ask for a different story mechanism. "
+        "For fictional Reddit-style stories, ensure the metadata does not claim the account is real or verified. "
         "Check that the Spanish sounds natural in Spain, that the narrator sounds like a real person, "
         "and that the ending creates a genuine dilemma rather than a generic engagement request.\n"
         "Preserve strong material. Fix only what is weak. Preserve the requested language, format and JSON schema.\n\n"
