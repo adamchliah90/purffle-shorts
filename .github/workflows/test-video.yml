@@ -115,13 +115,15 @@ jobs:
         run: |
           find . -type f -name "*.mp4" -printf "%p %s bytes\n"
 
-      - name: Upload generated Shorts
+      - name: Save script and video metadata
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: spanish-reddit-shorts
+          name: spanish-reddit-short-files
           path: |
-            **/*.mp4
-            !parkour.mp4
+            output_videos/**/script.json
+            output_videos/**/metadata.json
+            output_videos/**/captions.srt
+            output_videos/**/cover.jpg
           if-no-files-found: warn
-          retention-days: 3
+          retention-days: 7
