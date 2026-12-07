@@ -27,7 +27,7 @@ jobs:
       LLM_MODEL: gemini-2.5-flash
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
-      CHANNEL_NAME: ${{ vars.CHANNEL_NAME }}
+      CHANNEL_NAME: ${{ vars.CHANNEL_NAME || 'Reddit Zone' }}
       CHANNEL_NICHE: ${{ vars.CHANNEL_NICHE }}
       LANGUAGE: ${{ vars.LANGUAGE || 'es' }}
       SCRIPT_STYLE: ${{ vars.SCRIPT_STYLE || 'reddit' }}
