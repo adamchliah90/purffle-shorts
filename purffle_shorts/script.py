@@ -44,9 +44,9 @@ STYLES = {
               "a strong hook, connected escalation and a meaningful dilemma or earned payoff.",
 }
 MULTI_SPEAKER = {"dialogue", "chat"}
-CARD_STYLES = {"reddit"}                  # single narrator, but the cast names the community and the poster
+CARD_STYLES = {"reddit"}                  # single narrator, with an explicit fictional-story card
 AUTO_STYLES = ["facts", "facts", "story", "story", "listicle", "myth", "quiz", "explainer"]
-DEFAULT_CAST = {"dialogue": ["Alex", "Sam"], "chat": ["Unknown", "Me"], "reddit": ["r/stories", "u/throwaway"]}
+DEFAULT_CAST = {"dialogue": ["Alex", "Sam"], "chat": ["Unknown", "Me"], "reddit": ["Relato ficticio", "Narrador"]}
 
 # YouTube video category ids
 CATEGORIES = {
@@ -89,7 +89,7 @@ SCRIPT_SCHEMA = {
 # The Script Doctor grades six things separately (0-10 each); the retention score is their weighted sum.
 # Separate, concrete questions give steadier and more explainable scores than one overall number.
 RUBRIC = {
-    "hook": (0.30, "the first line stops the scroll within 2 seconds (bold claim, question or surprise)"),
+    "hook": (0.25, "the first line stops the scroll within 2 seconds (bold claim, question or surprise)"),
     "curiosity": (0.15, "open loops that make the viewer need the next line"),
     "pacing": (0.15, "no filler, no slow moment, every line moves forward"),
     "specificity": (0.15, "concrete names, numbers and details instead of vague statements"),
@@ -214,9 +214,8 @@ def _format_rules(style: str) -> str:
         return ("- speaker is always \"A\": the poster, telling it in the first person.\n"
                 "- Scene 1 narration is ONLY the post title: a first-person question or confession, max 16 words. "
                 "Spell things out for the voice (\"Am I wrong for\", not \"AITA\"; no abbreviations like TIFU).\n"
-                "- cast: [a fitting community name starting with r/ (e.g. r/confessions, r/pettyrevenge), "
-                "a made-up username starting with u/]. hook_text is not shown for this format.\n"
-                "- Fiction written like a real post: invent every person, never name real people. No emojis.\n"
+                "- cast: [Relato ficticio, Narrador]. Never invent a subreddit, username or claim that a real Reddit user posted it. hook_text is not shown for this format.\n"
+                "- Fiction written in a Reddit-inspired first-person style, clearly labelled as fiction. Never invent a real-looking subreddit or username. No emojis.\n"
                 "- The story must be plausible everyday drama, not an absurd stunt. Build to a meaningful choice, consequence or earned revelation; never force a twist.\n")
     return "- speaker is always \"A\" (one narrator). cast: [\"Narrator\"].\n"
 
@@ -259,10 +258,11 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
         "- Do not default to the same plot: someone refuses a favour, gets called selfish, and the family or friend group turns against them. Avoid repeating that structure.\n"
         "- Avoid overusing family caregiving, unpaid lifts, borrowed money, jealousy, blocked messages, silent treatment and sudden group rejection. Use them only when the premise genuinely requires them.\n"
         "- Choose a distinct story engine for each premise: a misunderstanding corrected by evidence; a quiet sacrifice discovered late; a fair compromise with an unexpected cost; a workplace credit dispute; a shared-resource problem; a promise that conflicts with a new responsibility; a small mystery with an ordinary explanation; a repair attempt that backfires; a moral trade-off where both sides have valid reasons; or an unintended consequence of a well-meant decision.\n"
-        "- Vary the setting, relationships, protagonist role, source of tension, emotional tone and type of ending. Do not rely on the same angry antagonist or the same social punishment.\n"
+        "- Vary the setting, relationships, protagonist role, source of tension, emotional tone, narrative shape and type of ending. Do not rely on the same angry antagonist or the same social punishment.\n"
+        "- Across consecutive videos, change at least three of these: opening device, relationship, setting, conflict mechanism, key reveal, emotional tone and ending type. A new title alone does not make a story original.\n"
         "- Give both sides understandable motives where possible. Let the narrator be partly wrong sometimes; not every story needs a villain or a clean victory.\n"
         "- A premise must contain a specific situation, not just a broad label such as family problems or friendship drama. Invent a fresh, plausible situation before drafting.\n"
-        "- Reddit-style stories are fictional dramatizations. Never describe them as true, real, verified or sourced from an actual Reddit user. Make the description transparent that the story is fictional.\n\n"
+        "- Reddit-style stories are fictional dramatizations, not posts copied from Reddit. Never invent a subreddit, username, source or real-person attribution. Make the description transparent that the story is fictional.\n\n"
         "RETENTION AND STRUCTURE:\n"
         "- Open with the most intriguing concrete moment, not a vague teaser.\n"
         "- Establish who is involved and what is at stake quickly, without a long introduction.\n"
@@ -453,7 +453,8 @@ def normalize(data: dict, subject: str, style: str, language: str) -> Script:
         defaults = DEFAULT_CAST[style]
         cast = (cast + defaults[len(cast):])[:2] if len(cast) < 2 else cast[:2]
         if style == "reddit":
-            cast = [_handle(cast[0], "r/"), _handle(cast[1], "u/")]
+            # Keep the Reddit-inspired card layout without fabricating a subreddit or user identity.
+            cast = ["Relato ficticio", "Narrador"]
     else:
         cast = []
 
@@ -598,7 +599,8 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
         "Check for repetition against common AI story formulas: refusing a favour then being called selfish, "
         "family or friends instantly taking sides, blocked messages, silent treatment, or an antagonist with no nuance. "
         "If the plot relies on one of these without a fresh, specific reason, ask for a different story mechanism. "
-        "For fictional Reddit-style stories, ensure the metadata does not claim the account is real or verified. "
+        "For fictional Reddit-style stories, ensure the metadata does not claim the account is real or verified and never invent a subreddit or username. "
+        "Judge whether the premise and progression are meaningfully distinct from common AI story templates. "
         "Check that the Spanish sounds natural in Spain, that the narrator sounds like a real person, "
         "and that the ending creates a genuine dilemma rather than a generic engagement request.\n"
         "Preserve strong material. Fix only what is weak. Preserve the requested language, format and JSON schema.\n\n"
@@ -735,7 +737,7 @@ Return the same JSON structure."""
         mine.search_query, mine.image_prompt, mine.speaker = theirs.search_query, theirs.image_prompt, theirs.speaker
     out.category = script.category
     if script.style in CARD_STYLES:
-        out.cast = list(script.cast)  # r/community and u/name are handles, not words to translate
+        out.cast = list(script.cast)  # fictional card labels are kept as authored
     return out
 
 
