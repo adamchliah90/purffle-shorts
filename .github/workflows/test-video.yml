@@ -125,5 +125,6 @@ jobs:
             output_videos/**/metadata.json
             output_videos/**/captions.srt
             output_videos/**/cover.jpg
+            output_videos/**/*.mp4
           if-no-files-found: warn
           retention-days: 7
