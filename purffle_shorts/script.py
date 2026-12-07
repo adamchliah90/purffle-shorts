@@ -89,14 +89,15 @@ SCRIPT_SCHEMA = {
 # The Script Doctor grades eight things separately (0-10 each); the retention score is their weighted sum.
 # Separate, concrete questions give steadier and more explainable scores than one overall number.
 RUBRIC = {
-    "hook": (0.25, "the first line stops the scroll within 2 seconds (bold claim, question or surprise)"),
-    "curiosity": (0.15, "open loops that make the viewer need the next line"),
-    "pacing": (0.15, "no filler, no slow moment, every line moves forward"),
-    "specificity": (0.10, "a few concrete details that genuinely help the viewer picture or understand the situation; never detail for detail's sake"),
-    "payoff": (0.10, "the ending follows naturally from the setup and leaves a satisfying consequence or dilemma"),
+    "hook": (0.20, "the opening is immediately compelling and honestly represents the story"),
+    "curiosity": (0.10, "the viewer has a clear reason to keep watching without fake mystery bait"),
+    "pacing": (0.15, "every beat advances the story; no padding, repetition or rushed leaps"),
+    "specificity": (0.05, "only useful concrete details; no decorative names, dates or objects"),
+    "payoff": (0.10, "the ending delivers on the opening and leaves a meaningful consequence or dilemma"),
     "accuracy": (0.05, "events and details are plausible; factual claims are not invented"),
-    "originality": (0.10, "the premise, conflict mechanism, progression and ending feel distinct rather than like a recycled template"),
-    "coherence": (0.10, "title, opening, events and ending describe the same story and connect through clear cause and effect"),
+    "originality": (0.10, "the premise, conflict mechanism, progression and ending feel distinct rather than recycled"),
+    "coherence": (0.15, "title, hook, scenes and ending describe one consistent story with clear cause and effect"),
+    "closure": (0.10, "important objects, clues, promises and questions are resolved or deliberately explained; no abandoned setup"),
 }
 RUBRIC_SCHEMA = {
     "type": "object",
@@ -271,6 +272,9 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
         "- Escalate through 2–3 connected developments. Each scene must add information, pressure or a choice.\n"
         "- Use one or two concrete details only where they make the situation clearer or more memorable; do not force names, numbers, dates or backstory into every story.\n"
         "- Keep the central question alive until the ending. Pay off the opening; do not bolt on a random twist.\n"
+        "- In Reddit mode, scene 1 narration must be exactly the title, with normal sentence punctuation; the on-screen hook_text is separate.\n"
+        "- Every important object, clue, promise or question introduced must matter later or be explicitly dismissed; never introduce coordinates, letters, secrets or evidence and then abandon them.\n"
+        "- The ending must explain what the discovery changes and why the narrator or another character reacts that way. Avoid instant emotional resolutions without a believable conversation or action.\n"
         "- The title, first scene and rest of the story must refer to the same central situation. If the title promises an online partnership, explain that partnership plainly; do not make it sound like an unrelated chain takeover.\n"
         "- Prefer clear everyday wording over dramatic or literary phrases that a real person would not naturally say aloud.\n"
         "- Write for spoken narration: concise sentences, varied rhythm and natural punctuation.\n\n"
@@ -321,7 +325,7 @@ Language: {lang} for narration, title, hook_text, cast and description. search_q
 - The ending must follow from the story and leave a real decision, consequence or dilemma. Never add a twist just for shock.
 - Use a few concrete details when useful, not a pile of names, numbers and dates. Every line earns its place; do not pad a quick story.
 {ending_rule.strip()}
-- Write punctuation for natural spoken rhythm: commas for brief breaths, full stops for clear pauses, and occasional ellipses (...) before a reveal. Use punctuation where a human storyteller would pause; do not make every sentence run together.
+- PUNCTUATION AND VOICE: Write natural spoken Spanish. End every scene with correct sentence punctuation so the voice gets a brief, natural reset between story beats. Use full stops for completed thoughts and commas only where Spanish grammar calls for them. Do not insert commas just to manufacture breaths. Never use ellipses (...), repeated dots, dramatic dashes, semicolons or colon pauses; they create awkward or overlong TTS silences. Avoid fragments that sound like separate announcements. The final line must use a question mark if it is a question.
 - Narration is spoken by a voice: no emojis, hashtags, labels, brackets or stage directions.
 - search_query: 1-4 English words describing concrete, filmable stock footage for that scene (e.g. "octopus underwater", "old library books"). No abstract words.
 - image_prompt: one vivid English sentence for an AI image of that scene, no text or letters in the image.
@@ -402,6 +406,12 @@ def normalize(data: dict, subject: str, style: str, language: str) -> Script:
         if isinstance(s, str):
             s = {"narration": s}
         narration = clean_narration(str(s.get("narration", "")))
+        # Remove punctuation that makes Edge TTS insert inconsistent dramatic pauses.
+        narration = re.sub(r"\s*\.{2,}\s*", ", ", narration)
+        narration = re.sub(r"\s*[—–]\s*", ", ", narration)
+        narration = re.sub(r",\s*,+", ",", narration).strip(" ,")
+        if narration and narration[-1] not in ".!?。！？":
+            narration += "."
         if not narration:
             continue
         query = _clean_tag(s.get("search_query") or "") or subject
@@ -423,6 +433,9 @@ def normalize(data: dict, subject: str, style: str, language: str) -> Script:
     title = re.sub(r"#\w+", "", strip_emoji(str(data.get("title") or subject)))
     title = re.sub(r"[<>\"“”]", "", title).strip(" '-:")
     title = truncate_words(title or subject.title(), 90)
+    if style == "reddit" and scenes:
+        # The Reddit card's first spoken line is the post title, not a competing second hook.
+        scenes[0].narration = title.rstrip(".!?") + "."
 
     hook = re.sub(r"[<>\"“”]", "", strip_emoji(str(data.get("hook_text") or ""))).strip()
     hook = truncate_words(hook, 48) if hook else truncate_words(title, 40)
@@ -535,11 +548,20 @@ def lint_script(script: Script, settings: Settings) -> list[str]:
         out.append("The hook opens with a greeting or 'in this video' instead of the most interesting line.")
     target = scene_plan(script.style, settings.target_seconds)[0]
     n = word_count(script.narration, script.language)
-    if target and abs(n - target) > 0.25 * target:
+    if target and abs(n - target) > 0.15 * target:
         out.append(f"About {n} words for a {settings.target_seconds}-second video (~{target} words fit).")
     ending = " ".join(sc.narration for sc in script.scenes[-2:])
     if english and script.scenes and not (_CTA.search(ending) or "?" in ending):
         out.append("The ending has no call to action (comment, follow or a question).")
+    if script.style == "reddit" and script.scenes:
+        expected = script.title.rstrip(".!?") + "."
+        if script.scenes[0].narration != expected:
+            out.append("Scene 1 must exactly match the title in Reddit mode.")
+    for k, sc in enumerate(script.scenes, 1):
+        if sc.narration.endswith(("...", "…", "—", "–", ";", ":")):
+            out.append(f"Scene {k} ends with punctuation that can create an awkward voice pause.")
+        if sc.narration.count(",") > 2:
+            out.append(f"Scene {k} has too many comma pauses; rewrite it as natural spoken sentences.")
     if lang not in ("zh", "ja"):
         for k, sc in enumerate(script.scenes, 1):
             longest = max((len(x.split()) for x in re.split(r"[.!?]+", sc.narration)), default=0)
