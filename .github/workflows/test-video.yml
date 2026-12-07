@@ -14,7 +14,7 @@ jobs:
 
     env:
       LLM_PROVIDER: gemini
-      LLM_MODEL: gemini-2.5-flash
+      LLM_MODEL: gemini-3.5-flash-lite
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       LANGUAGE: es
       CHANNEL_NAME: Reddit Zone
