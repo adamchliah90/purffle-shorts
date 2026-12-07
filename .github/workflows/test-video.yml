@@ -33,7 +33,7 @@ jobs:
       SCRIPT_TARGET_SCORE: 88
       BACKGROUND_LAYOUT: full
       UPLOAD: "true"
-      YT_PRIVACY: private
+      YT_PRIVACY: public
       YT_TOKEN_FILE: token.json
 
     steps:
