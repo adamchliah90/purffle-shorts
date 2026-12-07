@@ -21,7 +21,7 @@ from .config import Settings
 from .history import History, now_iso
 from .llm import LLM, LLMConfigError
 from .media import MediaItem, Visuals, background_item
-from .overlays import EMOJI_CREDIT, ChatMessage, build_overlays
+from .overlays import ChatMessage, build_overlays
 from .render import pick_cover, render_video, split_sizes
 from .script import (
     AUTO_STYLES,
@@ -475,7 +475,7 @@ class Studio:
             (folder / "captions.srt").write_text(srt(chunks), encoding="utf-8")
 
             title = final_title(script, s)
-            extra = [EMOJI_CREDIT] if plan.emoji and s.credit_footage else []
+            extra = []
             description = final_description(script, credits, s, extra=extra)
             localizations = {}
             wanted = [x for x in s.localize_metadata if x != s.language]
