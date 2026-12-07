@@ -35,7 +35,7 @@ jobs:
       TTS_VOICE: ${{ vars.TTS_VOICE || 'es-ES-AlvaroNeural' }}
       TTS_RATE: "+0%"
       SCRIPT_REVIEW: rewrite
-      SCRIPT_REVIEW_ROUNDS: "1"
+      SCRIPT_REVIEW_ROUNDS: "2"
       SCRIPT_TARGET_SCORE: "85"
       BACKGROUND_LAYOUT: full
       UPLOAD: "true"
