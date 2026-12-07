@@ -94,7 +94,8 @@ RUBRIC = {
     "pacing": (0.15, "no filler, no slow moment, every line moves forward"),
     "specificity": (0.15, "concrete names, numbers and details instead of vague statements"),
     "payoff": (0.15, "the ending delivers on the hook and lands a satisfying final beat"),
-    "accuracy": (0.10, "every claim is well established (10 = no risk of a false or exaggerated claim)"),
+    "accuracy": (0.05, "events and details are plausible; factual claims are not invented"),
+    "originality": (0.10, "the premise, conflict mechanism, progression and ending feel distinct rather than like a recycled template"),
 }
 RUBRIC_SCHEMA = {
     "type": "object",
