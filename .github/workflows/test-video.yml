@@ -119,6 +119,8 @@ jobs:
           echo "Premisa elegida: ${TOPICS[$INDEX]}"
 
       - name: Generate AI Reddit Short in Spanish
+        env:
+          WATERMARK: none
         run: |
           python -m purffle_shorts make \
             --topic "${{ steps.topic.outputs.topic }}" \
