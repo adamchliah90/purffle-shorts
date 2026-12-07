@@ -23,7 +23,7 @@ jobs:
       TTS_RATE: "+0%"
       SCRIPT_REVIEW: rewrite
       SCRIPT_REVIEW_ROUNDS: 1
-      SCRIPT_TARGET_SCORE: 82
+      SCRIPT_TARGET_SCORE: 85
       BACKGROUND_LAYOUT: full
       UPLOAD: "true"
       YT_PRIVACY: private
@@ -82,18 +82,36 @@ jobs:
         shell: bash
         run: |
           TOPICS=(
-            "Una amistad de años se rompe cuando uno descubre que el otro lleva meses mintiéndole sobre algo importante"
-            "Dos hermanos discuten por cómo cuidar a un familiar y sale a la luz un resentimiento antiguo"
-            "Una persona presta dinero a un amigo y descubre que la explicación para no devolverlo no encaja"
-            "Un compañero de trabajo se atribuye el mérito de algo que hizo otra persona y esta debe decidir cómo demostrarlo"
-            "Una pareja discute por un mensaje aparentemente inocente que revela un problema de confianza anterior"
-            "Un vecino acusa a alguien de algo que no ha hecho y la situación empeora por un malentendido"
-            "Un grupo de amigos deja de invitar a una persona y esta descubre el motivo, que no es el que imaginaba"
-            "Una persona pone un límite a un familiar que siempre le pide favores y la familia toma partido"
-            "Dos amigos cuentan versiones distintas de una misma discusión y ambas parecen tener parte de razón"
-            "Alguien descubre que un compañero ha estado ocultando un error que puede perjudicar a todo el equipo"
-            "Una persona encuentra un recibo o mensaje que contradice una explicación de alguien cercano"
-            "Un favor pequeño se convierte en un conflicto porque una persona da por hecho que la otra siempre estará disponible"
+            "Un repartidor descubre que una nota amable en un pedido cambia la relación con un cliente habitual"
+            "Dos compañeros reciben el mérito por un proyecto y deben decidir cómo repartir el reconocimiento"
+            "Una persona encuentra un objeto perdido y descubre que devolverlo no es tan sencillo como parecía"
+            "Un vecino propone una solución para un problema común, pero el acuerdo tiene un coste inesperado"
+            "Una promesa hecha hace años entra en conflicto con una oportunidad que acaba de aparecer"
+            "Una persona interpreta mal un mensaje importante y toma una decisión que luego debe reparar"
+            "Dos amigos organizan un viaje y descubren que cada uno entendía de forma distinta quién pagaría qué"
+            "Un estudiante descubre que una norma del grupo beneficia a unos y perjudica a otros"
+            "Un pequeño negocio debe elegir entre mantener una tradición o cambiar para sobrevivir"
+            "Alguien intenta devolver un favor antiguo y descubre que la otra persona nunca lo vio como una deuda"
+            "Un compañero se atribuye una idea en una reunión y aparece una forma inesperada de aclararlo"
+            "Una persona acepta cuidar una planta durante unos días y acaba descubriendo por qué era tan importante"
+            "Dos hermanos heredan un objeto sin valor económico y discrepan sobre lo que representa"
+            "Una persona hace una crítica bienintencionada y descubre que había entendido mal toda la situación"
+            "Un grupo debe decidir qué hacer cuando el plan más cómodo deja fuera a uno de sus miembros"
+            "Alguien encuentra una solución barata a un problema cotidiano, pero tiene que convencer a quienes desconfían"
+            "Una persona descubre que lleva meses siguiendo un consejo que nunca fue pensado para su situación"
+            "Un empleado nuevo detecta un error en un proceso que todos daban por correcto"
+            "Una invitación aparentemente sencilla plantea un dilema entre ser justo y evitar un conflicto"
+            "Una persona intenta organizar una sorpresa y una pequeña pista amenaza con arruinarla"
+            "Dos vecinos comparten una herramienta y deben acordar qué hacer cuando ambos la necesitan a la vez"
+            "Alguien devuelve un objeto prestado en mejores condiciones y la reacción no es la que esperaba"
+            "Una persona debe elegir entre cumplir una costumbre familiar y respetar un compromiso previo"
+            "Un malentendido en una compra de segunda mano acaba revelando que ambas partes tenían razón en algo"
+            "Un equipo tiene que repartir una tarea poco popular y descubre que el sistema habitual no es justo"
+            "Una persona guarda silencio para no empeorar una situación y después debe explicar por qué"
+            "Un amigo pide opinión sincera y se molesta cuando recibe exactamente lo que había pedido"
+            "Una decisión práctica parece egoísta al principio, pero los detalles cambian la perspectiva"
+            "Una persona descubre que un pequeño gesto suyo tuvo un efecto mucho mayor del que imaginaba"
+            "Dos personas intentan resolver el mismo problema con prioridades distintas y deben negociar"
           )
 
           INDEX=$((RANDOM % ${#TOPICS[@]}))
