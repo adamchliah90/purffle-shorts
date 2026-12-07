@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
+      LLM_PROVIDER: gemini
+      LLM_MODEL: gemini-2.5-flash
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
       CHANNEL_NAME: ${{ vars.CHANNEL_NAME }}
