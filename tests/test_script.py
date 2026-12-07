@@ -34,6 +34,7 @@ def test_normalize_cleans_everything():
     assert s.scenes[0].narration == "Octopuses have three hearts!"
     assert len(s.scenes) == 2
     assert s.title == "Octopus Secrets"
+    assert all(sc.narration.endswith((".", "!", "?")) for sc in s.scenes)
     assert s.hashtags[0] == "#shorts" and "#OceanLife" in s.hashtags
     assert len([h for h in s.hashtags if h.lower() == "#octopus"]) == 1
     assert sum(len(t) + 1 for t in s.tags) <= 500
@@ -46,6 +47,24 @@ def test_normalize_merges_too_many_scenes():
     s = normalize(data, "x", "facts", "en")
     assert len(s.scenes) == 12
     assert s.narration.count("Sentence") == 20
+
+
+def test_reddit_normalize_aligns_title_and_removes_bad_pause_marks_and_irrelevant_tags():
+    s = normalize({
+        "title": "Cuidé la planta de mi vecino",
+        "scenes": [
+            {"narration": "Otra frase de gancho..."},
+            {"narration": "Encontré una carta — y entendí el motivo"},
+            {"narration": "¿Habrías guardado el secreto?",}
+        ],
+        "tags": ["planta de hortensia", "guanabana", "relato de ficcion", "vecinos"],
+    }, "cuidar una planta", "reddit", "es")
+    assert s.scenes[0].narration == "Cuidé la planta de mi vecino."
+    assert "..." not in s.narration and "—" not in s.narration
+    assert s.scenes[1].narration.endswith(".")
+    assert "guanabana" not in s.tags
+    assert "planta de hortensia" in s.tags
+    assert "relato de ficcion" in s.tags
 
 
 def test_offline_script_is_complete():
@@ -104,9 +123,12 @@ def test_reddit_style_is_explicitly_fictional_and_has_originality_review():
     assert "ficticio" in s.description.lower()
     assert "originality" in RUBRIC
     assert "coherence" in RUBRIC
+    assert "closure" in RUBRIC
     assert sum(weight for weight, _ in RUBRIC.values()) == pytest.approx(1.0)
     system, user = review_prompt(s, Settings(language="es"), rewrite=False)
     assert "never invent a subreddit or username" in system.lower()
     assert "same central situation" in system.lower()
     assert "do not demand lots of names" in system.lower()
     assert "do not reward extra detail" in user.lower()
+    assert "abandoned coordinates" in system.lower()
+    assert "no obvious pacing or punctuation defects" in user.lower()
