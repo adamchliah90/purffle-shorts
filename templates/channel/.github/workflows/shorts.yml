@@ -1,0 +1,123 @@
+name: Generate channel Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Tema opcional para este Short (vacío = usar la temática del canal)"
+        required: false
+        type: string
+  schedule:
+    # Dos ejecuciones diarias de ejemplo (UTC). Ajusta estos horarios a tu audiencia.
+    - cron: "0 10,18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: channel-short
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+      CHANNEL_NAME: ${{ vars.CHANNEL_NAME }}
+      CHANNEL_NICHE: ${{ vars.CHANNEL_NICHE }}
+      LANGUAGE: ${{ vars.LANGUAGE || 'es' }}
+      SCRIPT_STYLE: ${{ vars.SCRIPT_STYLE || 'reddit' }}
+      TTS_ENGINE: edge
+      TTS_VOICE: ${{ vars.TTS_VOICE || 'es-ES-AlvaroNeural' }}
+      TTS_RATE: "+0%"
+      SCRIPT_REVIEW: rewrite
+      SCRIPT_REVIEW_ROUNDS: "1"
+      SCRIPT_TARGET_SCORE: "82"
+      BACKGROUND_LAYOUT: full
+      UPLOAD: "true"
+      YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+      YT_TOKEN_FILE: token.json
+      VIDEO_DURATION: ${{ vars.VIDEO_DURATION || '42' }}
+      GAMEPLAY_DRIVE_ID: ${{ vars.GAMEPLAY_DRIVE_ID }}
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install gdown
+
+      - name: Validate required configuration
+        shell: bash
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "::error::Add GEMINI_API_KEY to Actions secrets"; exit 1; }
+          test -n "$YOUTUBE_TOKEN_JSON" || { echo "::error::Add YOUTUBE_TOKEN_JSON to Actions secrets"; exit 1; }
+          test -n "$CHANNEL_NICHE" || { echo "::error::Add CHANNEL_NICHE to Actions variables"; exit 1; }
+          test -n "$GAMEPLAY_DRIVE_ID" || { echo "::error::Add GAMEPLAY_DRIVE_ID to Actions variables"; exit 1; }
+          echo "Configuration present"
+
+      - name: Restore this channel's YouTube authorization
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          raw = os.environ["YOUTUBE_TOKEN_JSON"]
+          data = json.loads(raw)
+          if not data.get("refresh_token"):
+              raise SystemExit("YouTube token is missing refresh_token; authorize this channel again.")
+          Path("token.json").write_text(raw, encoding="utf-8")
+          print("Channel authorization restored")
+          PY
+
+      - name: Download licensed background video
+        run: |
+          gdown --fuzzy "https://drive.google.com/uc?id=$GAMEPLAY_DRIVE_ID" -O background.mp4
+          test -s background.mp4
+          ls -lh background.mp4
+
+      - name: Choose topic
+        id: topic
+        shell: bash
+        env:
+          MANUAL_TOPIC: ${{ inputs.topic }}
+        run: |
+          if [ -n "$MANUAL_TOPIC" ]; then
+            printf 'value=%s\n' "$MANUAL_TOPIC" >> "$GITHUB_OUTPUT"
+          else
+            printf 'value=%s\n' "$CHANNEL_NICHE" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate and upload Short
+        run: |
+          python -m purffle_shorts make \
+            --topic "${{ steps.topic.outputs.value }}" \
+            --style "$SCRIPT_STYLE" \
+            --lang "$LANGUAGE" \
+            --duration "$VIDEO_DURATION" \
+            --background background.mp4 \
+            --layout full
+
+      - name: Save generated files for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: channel-short-files
+          path: |
+            output_videos/**/script.json
+            output_videos/**/metadata.json
+            output_videos/**/captions.srt
+            output_videos/**/*.mp4
+            !output_videos/**/work/**
+            !output_videos/**/background.mp4
+          if-no-files-found: warn
+          retention-days: 7
