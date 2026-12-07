@@ -174,7 +174,7 @@ def test_emoji_pop_in_above_the_captions(settings, tmp_path, monkeypatch):
 
 
 @needs_ffmpeg
-def test_demo_video_shows_emoji_and_credits_them(settings, monkeypatch, tmp_path):
+def test_demo_video_shows_emoji_without_description_credit(settings, monkeypatch, tmp_path):
     import json
 
     from purffle_shorts.pipeline import Studio
@@ -187,7 +187,7 @@ def test_demo_video_shows_emoji_and_credits_them(settings, monkeypatch, tmp_path
     r = Studio(s).make("demo", upload=False)
     assert r.ok, r.error
     meta = json.loads((r.folder / "metadata.json").read_text())
-    assert meta["description"].endswith(overlays.EMOJI_CREDIT)
+    assert not meta["description"].endswith(overlays.EMOJI_CREDIT)
     frame = tmp_path / "f.png"
     ffmpeg.run(["-ss", "0.5", "-i", str(r.video), "-frames:v", "1", str(frame)])
     with Image.open(frame) as im:
