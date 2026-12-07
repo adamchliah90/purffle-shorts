@@ -103,5 +103,10 @@ def test_reddit_style_is_explicitly_fictional_and_has_originality_review():
     assert s.cast == ["Relato ficticio", "Narrador"]
     assert "ficticio" in s.description.lower()
     assert "originality" in RUBRIC
-    system, _ = review_prompt(s, Settings(language="es"), rewrite=False)
+    assert "coherence" in RUBRIC
+    assert sum(weight for weight, _ in RUBRIC.values()) == pytest.approx(1.0)
+    system, user = review_prompt(s, Settings(language="es"), rewrite=False)
     assert "never invent a subreddit or username" in system.lower()
+    assert "same central situation" in system.lower()
+    assert "do not demand lots of names" in system.lower()
+    assert "do not reward extra detail" in user.lower()
