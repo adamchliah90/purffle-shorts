@@ -17,6 +17,7 @@ jobs:
       LLM_MODEL: gemini-2.5-flash
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       LANGUAGE: es
+      CHANNEL_NAME: Reddit Zone
       SCRIPT_STYLE: reddit
       TTS_ENGINE: edge
       TTS_VOICE: es-ES-AlvaroNeural
