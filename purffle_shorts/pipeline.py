@@ -26,7 +26,6 @@ from .render import pick_cover, render_video, split_sizes
 from .script import (
     AUTO_STYLES,
     CARD_STYLES,
-    DEFAULT_CAST,
     LANGUAGES,
     MULTI_SPEAKER,
     STYLES,
