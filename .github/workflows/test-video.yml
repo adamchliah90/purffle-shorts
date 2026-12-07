@@ -4,7 +4,7 @@ name: Generate Spanish Reddit Shorts
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 17 * * *" # Una ejecución diaria a las 17:00 UTC
+    - cron: "0 11,17 * * *" # Dos ejecuciones diarias: 11:00 y 17:00 UTC
 
 concurrency:
   group: reddit-zone-shorts-${{ github.ref }}
