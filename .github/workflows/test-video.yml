@@ -4,7 +4,9 @@ name: Generate Spanish Reddit Shorts
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 11,17 * * *" # Dos ejecuciones diarias: 11:00 y 17:00 UTC
+    # GitHub usa UTC: estas cuatro ventanas cubren el cambio horario de España.
+    # El paso de control deja continuar solo a las 11:30 y 17:30 hora peninsular.
+    - cron: "30 9,10,15,16 * * *"
 
 concurrency:
   group: reddit-zone-shorts-${{ github.ref }}
@@ -35,23 +37,45 @@ jobs:
       UPLOAD: "true"
       YT_PRIVACY: public
       YT_TOKEN_FILE: token.json
+      PUBLISH_TIMES: "12:00,18:00"
+      TIMEZONE: Europe/Madrid
 
     steps:
       - name: Download project
         uses: actions/checkout@v4
 
+      - name: Check Spanish publication window
+        id: schedule
+        shell: bash
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          LOCAL_TIME=$(TZ=Europe/Madrid date +%H:%M)
+          if [ "$LOCAL_TIME" = "11:30" ] || [ "$LOCAL_TIME" = "17:30" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            echo "Preparation window confirmed: $LOCAL_TIME"
+          else
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "Ignoring UTC trigger outside Spanish preparation windows: $LOCAL_TIME"
+          fi
+
       - name: Install Python
+        if: steps.schedule.outputs.proceed == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install dependencies
+        if: steps.schedule.outputs.proceed == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -e .
           pip install gdown
 
       - name: Check AI configuration
+        if: steps.schedule.outputs.proceed == 'true'
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::error::GEMINI_API_KEY is missing from GitHub Secrets"
@@ -60,6 +84,7 @@ jobs:
           echo "AI configuration detected"
 
       - name: Restore YouTube authorization
+        if: steps.schedule.outputs.proceed == 'true'
         env:
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
         run: |
@@ -79,12 +104,14 @@ jobs:
           PY
 
       - name: Download Minecraft gameplay
+        if: steps.schedule.outputs.proceed == 'true'
         run: |
           gdown --continue "https://drive.google.com/uc?id=1AqkU88S8d9Ec3LuTRpTXOOjWRkY_Nm3l" -O parkour.mp4
           test -s parkour.mp4
           ls -lh parkour.mp4
 
       - name: Choose a grounded story premise
+        if: steps.schedule.outputs.proceed == 'true'
         id: topic
         shell: bash
         run: |
@@ -126,6 +153,7 @@ jobs:
           echo "Premisa elegida: ${TOPICS[$INDEX]}"
 
       - name: Generate AI Reddit Short in Spanish
+        if: steps.schedule.outputs.proceed == 'true'
         env:
           WATERMARK: none
         run: |
@@ -138,11 +166,13 @@ jobs:
             --layout full
 
       - name: List generated videos
+        if: steps.schedule.outputs.proceed == 'true'
         if: always()
         run: |
           find . -type f -name "*.mp4" -printf "%p %s bytes\n"
 
       - name: Save script and video metadata
+        if: steps.schedule.outputs.proceed == 'true'
         if: always()
         uses: actions/upload-artifact@v4
         with:
