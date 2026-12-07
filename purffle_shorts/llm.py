@@ -394,7 +394,8 @@ class LLM:
                                   temperature=temp)
                 return extract_json(text)
             try:
-                result = with_retries(_call, attempts=2, base_delay=3, label=f"LLM {p}")
+                # Gemini can return transient 503/429 capacity errors. Give temporary outages time to clear.
+                result = with_retries(_call, attempts=5, base_delay=6, label=f"LLM {p}")
                 if p is not self.providers[0]:
                     log.info("Used fallback LLM %s", p)
                 return result
