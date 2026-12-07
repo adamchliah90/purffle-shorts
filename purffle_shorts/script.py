@@ -96,7 +96,7 @@ RUBRIC = {
     "payoff": (0.10, "the ending follows naturally from the setup and leaves a satisfying consequence or dilemma"),
     "accuracy": (0.05, "events and details are plausible; factual claims are not invented"),
     "originality": (0.10, "the premise, conflict mechanism, progression and ending feel distinct rather than like a recycled template"),
-    "coherence": (0.15, "title, opening, events and ending describe the same story and connect through clear cause and effect"),
+    "coherence": (0.10, "title, opening, events and ending describe the same story and connect through clear cause and effect"),
 }
 RUBRIC_SCHEMA = {
     "type": "object",
@@ -249,7 +249,7 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
         "implausible coincidences, secret masterminds or twists that come from nowhere.\n"
         "- Do not confuse 'unexpected' with 'absurd'. A strong twist should make earlier details click "
         "into place and feel surprising in hindsight.\n"
-        "- Use 2–4 meaningful characters at most. Give each a clear relationship, motive and believable voice.\n"
+        "- Keep the cast as small as the story needs, usually 1–3 relevant people. The narrator needs a clear motive; a secondary character only needs enough motivation to make their actions understandable. Do not invent backstory just to fill space.\n"
         "- Give the narrator something real to lose: a friendship, trust, a job opportunity, money, dignity "
         "or a family relationship. Make the consequences matter.\n"
         "- Avoid generic AI story patterns: 'then everything changed', unexplained secrets, perfect timing, "
@@ -269,8 +269,10 @@ def build_prompt(subject: str, style: str, settings: Settings, avoid: list[str],
         "- Open with the most intriguing concrete moment, not a vague teaser.\n"
         "- Establish who is involved and what is at stake quickly, without a long introduction.\n"
         "- Escalate through 2–3 connected developments. Each scene must add information, pressure or a choice.\n"
-        "- Use specific, memorable details, natural dialogue and emotionally credible reactions.\n"
+        "- Use one or two concrete details only where they make the situation clearer or more memorable; do not force names, numbers, dates or backstory into every story.\n"
         "- Keep the central question alive until the ending. Pay off the opening; do not bolt on a random twist.\n"
+        "- The title, first scene and rest of the story must refer to the same central situation. If the title promises an online partnership, explain that partnership plainly; do not make it sound like an unrelated chain takeover.\n"
+        "- Prefer clear everyday wording over dramatic or literary phrases that a real person would not naturally say aloud.\n"
         "- Write for spoken narration: concise sentences, varied rhythm and natural punctuation.\n\n"
         "REDDIT STORY MODE:\n"
         "Write like a believable first-person post someone might genuinely share online. It is fictional, "
@@ -598,7 +600,7 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
         "a story more shocking; you are rewarded for making it more believable, coherent and emotionally compelling.\n\n"
         "For Reddit fiction, reject premises that feel random, absurd, contrived or like a sketch. Never accept 'the antagonist is simply evil' as sufficient motivation: show observable behaviour and a plausible source of the conflict, or keep the motive explicitly uncertain. Check "
         "cause and effect, character motivation, realistic reactions, everyday detail and meaningful stakes. "
-        "Remove coincidences and twists that are not earned by earlier information. Prefer a smaller, "
+        "The title, opening and narration must describe the same central situation; flag any mismatch or unexplained phrase. A partnership, online sales arrangement or business deal must be explained plainly enough to understand on first listen. Do not demand lots of names, dates, numbers or backstory: one or two useful details are enough. Secondary characters do not need elaborate motivations if their simple role is clear. Reject stiff, overwritten phrases that sound unlike natural spoken Spanish. Do not force a plot twist or unnecessary character detail into a short story. Remove coincidences and twists that are not earned by earlier information. Prefer a smaller, "
         "credible conflict over a spectacular but unbelievable plot.\n"
         "Check for repetition against common AI story formulas: refusing a favour then being called selfish, "
         "family or friends instantly taking sides, blocked messages, silent treatment, or an antagonist with no nuance. "
