@@ -458,6 +458,20 @@ def normalize(data: dict, subject: str, style: str, language: str) -> Script:
             total += cost
 
     if style == "reddit":
+        # Keep only tags grounded in this story; discard unrelated SEO bait from the model.
+        story_words = {w.lower() for w in re.findall(r"\w+", " ".join(
+            [title, str(data.get("topic") or subject)] + [sc.narration for sc in scenes])) if len(w) >= 5}
+        generic = {"relato", "ficcion", "historia", "historias", "shorts", "narracion", "espanol",
+                   "reddit", "misterio", "cotidiano"}
+        relevant = []
+        for tag in tags:
+            words = {w.lower() for w in re.findall(r"\w+", tag) if len(w) >= 5}
+            if words & generic or any(
+                a == b or (len(a) >= 5 and len(b) >= 5 and (a.startswith(b[:5]) or b.startswith(a[:5])))
+                for a in words for b in story_words
+            ):
+                relevant.append(tag)
+        tags = relevant
         # These are generated fictional dramatizations, never verified Reddit testimonies.
         tags = [t for t in tags if not re.search(
             r"\b(historia real|caso real|testimonio real|reddit real|true story|real story)\b", t, re.I)]
