@@ -166,8 +166,7 @@ jobs:
             --layout full
 
       - name: List generated videos
-        if: steps.schedule.outputs.proceed == 'true'
-        if: always()
+        if: always() && steps.schedule.outputs.proceed == 'true'
         run: |
           find . -type f -name "*.mp4" -printf "%p %s bytes\n"
 
