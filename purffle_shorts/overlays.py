@@ -749,17 +749,12 @@ def _wrap(text: str, font: ImageFont.FreeTypeFont, width: int, by_char: bool = F
 
 def post_card_png(settings: Settings, font_path: Path | None, community: str, user: str, title: str,
                   dest: Path) -> tuple[Path, int, int]:
-    """A forum-post card (community, poster, title, votes, comments) shown while the title is read aloud,
-    the way Reddit story videos open. The numbers are decoration, derived from the title so a re-render
-    draws the same card. Returns (png, x, y)."""
+    """Render a branded fictional-story card; it must not imitate a real Reddit post or invent engagement."""
     W, H, U = settings.width, settings.height, settings.unit
     cw = int(min(W * 0.88, U * 0.95)) // 2 * 2
     pad = int(U * 0.045)
     fp = str(font_path) if font_path else None
-    seed = sum(ord(c) * (i + 1) for i, c in enumerate(title))
-    accent = _rgba(CARD_ACCENTS[seed % len(CARD_ACCENTS)])
-    votes, comments = 1200 + seed * 37 % 46000, 90 + seed * 13 % 3800
-    ink, grey, pill = (26, 26, 27, 255), (112, 117, 122, 255), (234, 237, 239, 255)
+    ink, grey = (26, 26, 27, 255), (112, 117, 122, 255)
     by_char = settings.language.split("-")[0] in NO_SPACE_LANGS
 
     size = int(U * 0.058)
@@ -773,62 +768,41 @@ def post_card_png(settings: Settings, font_path: Path | None, community: str, us
     line_h = ascent + descent + int(size * 0.08)
     name_f = load_font(fp, int(U * 0.036), weight=700)
     meta_f = load_font(fp, int(U * 0.03), weight=500)
-    small_f = load_font(fp, int(U * 0.031), weight=700)
 
     av = int(U * 0.075)
     title_top = pad + av + int(pad * 0.55)
-    foot_top = title_top + line_h * len(lines) + int(pad * 0.45)
-    foot_h = int(U * 0.062)
-    ch = foot_top + foot_h + pad
+    bottom_pad = int(pad * 0.8)
+    ch = title_top + line_h * len(lines) + bottom_pad
     img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((0, 0, cw - 1, ch - 1), radius=int(U * 0.035), fill=(255, 255, 255, 250),
                         outline=(0, 0, 0, 40), width=2)
-    # header: avatar with the community's initial, community name, poster and age
-    d.ellipse((pad, pad, pad + av, pad + av), fill=accent)
-    core = community.split("/", 1)[-1]
-    d.text((pad + av / 2, pad + av / 2), (core[:1] or "?").upper(),
-           font=load_font(fp, int(av * 0.52), weight=800), anchor="mm", fill=(255, 255, 255, 255))
+
+    # Reddit-inspired orange avatar with a simple white alien mark.
+    ax, ay = pad, pad
+    cx, cy = ax + av / 2, ay + av / 2
+    orange = (255, 69, 0, 255)
+    white = (255, 255, 255, 255)
+    d.ellipse((ax, ay, ax + av, ay + av), fill=orange)
+    face_w, face_h = av * 0.62, av * 0.48
+    d.ellipse((cx - face_w / 2, cy - face_h / 2 + av * 0.08,
+               cx + face_w / 2, cy + face_h / 2 + av * 0.08), fill=white)
+    eye_r = max(2, int(av * 0.045))
+    for ex in (cx - av * 0.15, cx + av * 0.15):
+        d.ellipse((ex - eye_r, cy + av * 0.06 - eye_r, ex + eye_r, cy + av * 0.06 + eye_r),
+                  fill=orange)
+    antenna_y = cy - av * 0.20
+    d.line((cx + av * 0.12, antenna_y, cx + av * 0.27, ay + av * 0.08), fill=white,
+           width=max(2, int(av * 0.055)))
+    d.ellipse((cx + av * 0.21, ay + av * 0.015, cx + av * 0.33, ay + av * 0.135), fill=white)
+
     tx = pad + av + int(pad * 0.45)
     d.text((tx, pad + av * 0.30), community, font=name_f, anchor="lm", fill=ink)
-    d.text((tx, pad + av * 0.76), f"{user} · {3 + seed % 20}h", font=meta_f, anchor="lm", fill=grey)
+    d.text((tx, pad + av * 0.76), "RELATO FICTICIO", font=meta_f, anchor="lm", fill=grey)
     y = title_top
     for ln in lines:
         d.text((pad, y + ascent), ln, font=title_f, anchor="ls", fill=ink)
         y += line_h
-
-    # footer pills: votes, comments, share
-    x, r = pad, foot_h // 2
-    mid = foot_top + foot_h / 2
-    a = foot_h * 0.36                                              # arrow size
-
-    def up(cx: float, cy: float, s: float, down: bool = False) -> None:
-        k = -1 if down else 1
-        d.polygon([(cx - s / 2, cy + k * s * 0.05), (cx, cy - k * s / 2), (cx + s / 2, cy + k * s * 0.05)], fill=ink)
-        d.rectangle((cx - s * 0.17, min(cy, cy + k * s * 0.5), cx + s * 0.17, max(cy, cy + k * s * 0.5)), fill=ink)
-
-    votes_txt = _compact(votes)
-    w1 = int(a * 2 + small_f.getlength(votes_txt) + foot_h * 1.1)
-    d.rounded_rectangle((x, foot_top, x + w1, foot_top + foot_h), radius=r, fill=pill)
-    up(x + foot_h * 0.45, mid, a)
-    d.text((x + foot_h * 0.45 + a * 0.9, mid), votes_txt, font=small_f, anchor="lm", fill=ink)
-    up(x + w1 - foot_h * 0.45, mid, a, down=True)
-    x += w1 + int(pad * 0.4)
-    com_txt = _compact(comments)
-    w2 = int(a * 1.4 + small_f.getlength(com_txt) + foot_h * 0.9)
-    d.rounded_rectangle((x, foot_top, x + w2, foot_top + foot_h), radius=r, fill=pill)
-    bx, bw, bh = x + foot_h * 0.35, a * 1.15, a * 0.85
-    d.rounded_rectangle((bx, mid - bh / 2, bx + bw, mid + bh / 2), radius=int(bh * 0.35), outline=ink,
-                        width=max(2, int(U * 0.004)))
-    d.polygon([(bx + bw * 0.2, mid + bh / 2 - 1), (bx + bw * 0.2, mid + bh * 0.85), (bx + bw * 0.5, mid + bh / 2 - 1)],
-              fill=ink)
-    d.text((bx + bw + a * 0.45, mid), com_txt, font=small_f, anchor="lm", fill=ink)
-    x += w2 + int(pad * 0.4)
-    share = "Share"
-    w3 = int(small_f.getlength(share) + foot_h * 0.9)
-    if x + w3 <= cw - pad:
-        d.rounded_rectangle((x, foot_top, x + w3, foot_top + foot_h), radius=r, fill=pill)
-        d.text((x + w3 / 2, mid), share, font=small_f, anchor="mm", fill=ink)
 
     img.save(dest)
     y0 = int(min(max(H * 0.5 - ch / 2, H * 0.12), max(H * 0.12, H - ch - H * 0.12)))
