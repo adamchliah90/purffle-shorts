@@ -562,6 +562,15 @@ def lint_script(script: Script, settings: Settings) -> list[str]:
             out.append(f"Scene {k} ends with punctuation that can create an awkward voice pause.")
         if sc.narration.count(",") > 2:
             out.append(f"Scene {k} has too many comma pauses; rewrite it as natural spoken sentences.")
+    if script.style == "reddit" and script.scenes:
+        expected = script.title.rstrip(".!?") + "."
+        if script.scenes[0].narration != expected:
+            out.append("Scene 1 must exactly match the title in Reddit mode.")
+    for k, sc in enumerate(script.scenes, 1):
+        if sc.narration.endswith(("...", "…", "—", "–", ";", ":")):
+            out.append(f"Scene {k} ends with punctuation that can create an awkward voice pause.")
+        if sc.narration.count(",") > 2:
+            out.append(f"Scene {k} has too many comma pauses; rewrite it as natural spoken sentences.")
     if lang not in ("zh", "ja"):
         for k, sc in enumerate(script.scenes, 1):
             longest = max((len(x.split()) for x in re.split(r"[.!?]+", sc.narration)), default=0)
@@ -621,8 +630,8 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
         "You are a strict story editor for high-retention YouTube Shorts. You are not rewarded for making "
         "a story more shocking; you are rewarded for making it more believable, coherent and emotionally compelling.\n\n"
         "For Reddit fiction, reject premises that feel random, absurd, contrived or like a sketch. Never accept 'the antagonist is simply evil' as sufficient motivation: show observable behaviour and a plausible source of the conflict, or keep the motive explicitly uncertain. Check "
-        "cause and effect, character motivation, realistic reactions, everyday detail and meaningful stakes. "
-        "The title, opening and narration must describe the same central situation; flag any mismatch or unexplained phrase. A partnership, online sales arrangement or business deal must be explained plainly enough to understand on first listen. Do not demand lots of names, dates, numbers or backstory: one or two useful details are enough. Secondary characters do not need elaborate motivations if their simple role is clear. Reject stiff, overwritten phrases that sound unlike natural spoken Spanish. Do not force a plot twist or unnecessary character detail into a short story. Remove coincidences and twists that are not earned by earlier information. Prefer a smaller, "
+        "cause and effect, character motivation, realistic reactions, closure of every important clue and meaningful stakes. "
+        "The title, opening and narration must describe the same central situation. In Reddit mode scene 1 must exactly match the title. Check every object, clue, promise and question introduced: it must pay off or be explicitly dismissed before the ending. Flag abandoned coordinates, letters, secrets, props or reveals. The ending must explain what changed and why the characters react as they do; reject instant emotional closure without a believable action. A partnership or business deal must be explained plainly. Do not demand lots of names, dates, numbers or backstory: one or two useful details are enough. Secondary characters need only simple credible motives. Reject stiff, overwritten Spanish. Do not force twists. Remove coincidences and twists that are not earned by earlier information. Prefer a smaller, "
         "credible conflict over a spectacular but unbelievable plot.\n"
         "Check for repetition against common AI story formulas: refusing a favour then being called selfish, "
         "family or friends instantly taking sides, blocked messages, silent treatment, or an antagonist with no nuance. "
@@ -648,7 +657,7 @@ Format rules to keep:
 
 Grade it in "rubric" with a whole number from 0 to 10 for each of:
 {rubric}
-Be strict and calibrated: 5 is an average Short, 8 is excellent, 10 is nearly impossible. A high score requires title-to-story consistency, clear cause and effect, natural spoken language and believable motivations. Do not reward extra detail merely because it is specific.
+Be strict and calibrated: 5 is average, 7 is competent but flawed, 8 is genuinely strong, 9 is exceptional and 10 is almost never justified. A score of 8+ requires a fully coherent story with a satisfying ending, no abandoned setup, natural spoken Spanish and no obvious pacing or punctuation defects. Do not inflate scores for a promising premise.
 List the concrete problems in "issues" (max 5, short sentences, most important first). Flag any unsupported accusation, unexplained rumour, implausible threat or convenient authority intervention.
 {found}{task}"""
     return system, user
