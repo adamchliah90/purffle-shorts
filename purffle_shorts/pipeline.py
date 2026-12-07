@@ -445,8 +445,8 @@ class Studio:
                 n0 = len(tokenize(script.scenes[0].narration, s.language))
                 if 0 < n0 < len(speech.words):
                     card_until = min(speech.words[n0 - 1].end + 0.35, total * 0.6)
-                    community, user = (script.cast + DEFAULT_CAST["reddit"][len(script.cast):])[:2]
-                    card = (community, user, script.scenes[0].narration)
+                    # Brand the card as the channel, not as a fabricated subreddit or Reddit account.
+                    card = (s.channel_name, "Relato ficticio", script.scenes[0].narration)
                     on_screen = caption_chunks(speech.words[n0:], s.caption_max_words, total=total)
             emoji = []  # each scene's emoji pops up as the scene starts (not over a chat or a post card)
             for k, (sc, tm) in enumerate(zip(script.scenes, timeline)):
