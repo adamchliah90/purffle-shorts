@@ -89,3 +89,19 @@ def test_narration_cleanup_turns_dashes_into_clean_pauses():
     assert clean_narration("blue–green , really ?") == "blue, green, really?"
     assert clean_narration("It ends here —.") == "It ends here."
     assert clean_narration("[Hook] Wow! #facts 🐙") == "Wow!"
+
+
+def test_reddit_style_is_explicitly_fictional_and_has_originality_review():
+    from purffle_shorts.script import RUBRIC, review_prompt
+
+    s = normalize({
+        "title": "Am I wrong for keeping the key?",
+        "scenes": [{"narration": f"Scene {i} tells what happened."} for i in range(6)],
+        "description": "A difficult situation.",
+        "cast": ["r/real-looking", "u/made-up"],
+    }, "neighbour key", "reddit", "es")
+    assert s.cast == ["Relato ficticio", "Narrador"]
+    assert "ficticio" in s.description.lower()
+    assert "originality" in RUBRIC
+    system, _ = review_prompt(s, Settings(language="es"), rewrite=False)
+    assert "never invent a subreddit or username" in system.lower()
