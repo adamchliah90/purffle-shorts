@@ -86,16 +86,17 @@ SCRIPT_SCHEMA = {
     "additionalProperties": False,
 }
 
-# The Script Doctor grades six things separately (0-10 each); the retention score is their weighted sum.
+# The Script Doctor grades eight things separately (0-10 each); the retention score is their weighted sum.
 # Separate, concrete questions give steadier and more explainable scores than one overall number.
 RUBRIC = {
     "hook": (0.25, "the first line stops the scroll within 2 seconds (bold claim, question or surprise)"),
     "curiosity": (0.15, "open loops that make the viewer need the next line"),
     "pacing": (0.15, "no filler, no slow moment, every line moves forward"),
-    "specificity": (0.15, "concrete names, numbers and details instead of vague statements"),
-    "payoff": (0.15, "the ending delivers on the hook and lands a satisfying final beat"),
+    "specificity": (0.10, "a few concrete details that genuinely help the viewer picture or understand the situation; never detail for detail's sake"),
+    "payoff": (0.10, "the ending follows naturally from the setup and leaves a satisfying consequence or dilemma"),
     "accuracy": (0.05, "events and details are plausible; factual claims are not invented"),
     "originality": (0.10, "the premise, conflict mechanism, progression and ending feel distinct rather than like a recycled template"),
+    "coherence": (0.15, "title, opening, events and ending describe the same story and connect through clear cause and effect"),
 }
 RUBRIC_SCHEMA = {
     "type": "object",
@@ -312,9 +313,11 @@ Language: {lang} for narration, title, hook_text, cast and description. search_q
 - Vary the kind of story: not every video should be an argument. Some can centre on a discovery, a misunderstanding, a difficult compromise, a quiet act of kindness, a practical problem or an unintended consequence.
 - Make the narrator and other characters feel distinct. Give both sides credible motives; sometimes the narrator should have made a mistake too.
 - For fictional Reddit-style stories, the description must clearly say the story is fictional. Never use tags such as "historia real", "caso real" or wording that implies a verified true account.
-- Include 2–4 characters at most. Show what the narrator wants, what goes wrong, what choice they face and why the outcome matters.
-- The ending must make viewers debate a real decision or reveal a consequence that logically follows. Never add a twist just for shock.
-- Every line earns its place: concrete details, numbers, names. Only well-established facts; no made-up statistics.
+- Use only as many characters as the story needs, usually 1–3. Give the narrator a clear motive; secondary characters need only enough context to make their actions understandable.
+- Show what the narrator wants, what changes, and why the outcome matters. Keep the chain of events easy to follow in one listen.
+- Keep title, opening and narration consistent. If a title mentions a collaboration, partnership or online sales arrangement, explain what it actually means in plain language.
+- The ending must follow from the story and leave a real decision, consequence or dilemma. Never add a twist just for shock.
+- Use a few concrete details when useful, not a pile of names, numbers and dates. Every line earns its place; do not pad a quick story.
 {ending_rule.strip()}
 - Write punctuation for natural spoken rhythm: commas for brief breaths, full stops for clear pauses, and occasional ellipses (...) before a reveal. Use punctuation where a human storyteller would pause; do not make every sentence run together.
 - Narration is spoken by a voice: no emojis, hashtags, labels, brackets or stage directions.
@@ -611,7 +614,7 @@ def review_prompt(script: Script, settings: Settings, rewrite: bool, checks: lis
     found = ("Automatic checks already found:\n" + "\n".join(f"- {c}" for c in checks) + "\n") if checks else ""
     task = (f"""Then rewrite it into the strongest version you can. Keep the same subject, format, language ({lang}),
 the same JSON structure and about {words} words in about {n_scenes} scenes. Fix every issue you listed and every
-automatic finding: sharpen the hook, cut filler, make vague lines concrete, remove any claim that may not be true,
+automatic finding: sharpen the hook, cut filler, make only important vague lines concrete, remove any claim that may not be true,
 keep the payoff for the end, and for Reddit stories end on a genuine dilemma or question without a generic follow/subscribe CTA. Remove any implausible event, arbitrary coincidence or unmotivated character action. Audit the evidence: make sure each clue proves only what it can actually prove, and never let an alibi for the narrator automatically disprove a separate allegation about other people accessing the home. Show how rumours spread and why each person reacts as they do. Do not rely on 'the neighbour is just evil'; give the antagonist a plausible motive or make their motive honestly unknown. Put the rewritten script in "script".
 Format rules to keep:
 {_format_rules(script.style)}""" if rewrite else 'Return only "rubric" and "issues".')
@@ -621,7 +624,7 @@ Format rules to keep:
 
 Grade it in "rubric" with a whole number from 0 to 10 for each of:
 {rubric}
-Be strict and calibrated: 5 is an average Short, 8 is better than most viral Shorts, 10 is nearly impossible. A high score requires coherent cause-and-effect, credible motives, evidence that actually addresses the accusations, and believable reactions from bystanders.
+Be strict and calibrated: 5 is an average Short, 8 is excellent, 10 is nearly impossible. A high score requires title-to-story consistency, clear cause and effect, natural spoken language and believable motivations. Do not reward extra detail merely because it is specific.
 List the concrete problems in "issues" (max 5, short sentences, most important first). Flag any unsupported accusation, unexplained rumour, implausible threat or convenient authority intervention.
 {found}{task}"""
     return system, user
