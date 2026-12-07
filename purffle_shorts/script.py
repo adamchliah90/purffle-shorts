@@ -86,7 +86,7 @@ SCRIPT_SCHEMA = {
     "additionalProperties": False,
 }
 
-# The Script Doctor grades eight things separately (0-10 each); the retention score is their weighted sum.
+# The Script Doctor grades nine things separately (0-10 each); the retention score is their weighted sum.
 # Separate, concrete questions give steadier and more explainable scores than one overall number.
 RUBRIC = {
     "hook": (0.20, "the opening is immediately compelling and honestly represents the story"),
