@@ -438,6 +438,11 @@ def normalize(data: dict, subject: str, style: str, language: str) -> Script:
             tags.append(t)
             total += cost
 
+    if style == "reddit":
+        # These are generated fictional dramatizations, never verified Reddit testimonies.
+        tags = [t for t in tags if not re.search(
+            r"\b(historia real|caso real|testimonio real|reddit real|true story|real story)\b", t, re.I)]
+
     category = str(data.get("category") or "education").lower()
     if category not in CATEGORIES:
         category = "education"
@@ -453,6 +458,8 @@ def normalize(data: dict, subject: str, style: str, language: str) -> Script:
         cast = []
 
     description = re.sub(r"(?<!\w)#\w+", "", strip_emoji(str(data.get("description") or ""))).strip()
+    if style == "reddit" and not re.search(r"\b(fictici[oa]s?|dramatizad[oa]s?)\b", description, re.I):
+        description = (description + " Relato ficticio inspirado en situaciones cotidianas.").strip()
     score = data.get("score")
     rubric = data.get("rubric") if isinstance(data.get("rubric"), dict) else {}
     return Script(
