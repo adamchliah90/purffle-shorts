@@ -4,9 +4,10 @@ name: Generate Spanish Reddit Shorts
 on:
   workflow_dispatch:
   schedule:
-    # GitHub usa UTC: estas cuatro ventanas cubren el cambio horario de España.
-    # El paso de control deja continuar solo a las 11:30 y 17:30 hora peninsular.
-    - cron: "30 9,10,15,16 * * *"
+    # GitHub usa UTC y no admite zonas horarias en cron.
+    # Lanzamos cada hora candidata; el control local deja pasar solo las 11:00 y 17:00
+    # de Europe/Madrid (una ejecución por franja tanto en invierno como en verano).
+    - cron: "0 9,10,15,16 * * *"
 
 concurrency:
   group: reddit-zone-shorts-${{ github.ref }}
@@ -52,13 +53,17 @@ jobs:
             echo "proceed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          LOCAL_TIME=$(TZ=Europe/Madrid date +%H:%M)
-          if [ "$LOCAL_TIME" = "11:30" ] || [ "$LOCAL_TIME" = "17:30" ]; then
+          LOCAL_HOUR=$(TZ=Europe/Madrid date +%H)
+          LOCAL_MINUTE=$(TZ=Europe/Madrid date +%M)
+          # Do not require an exact minute: GitHub may delay scheduled starts.
+          # Keep a 45-minute safety window so the 12:00 / 18:00 publish slots
+          # still have at least 15 minutes' notice.
+          if { [ "$LOCAL_HOUR" = "11" ] || [ "$LOCAL_HOUR" = "17" ]; } && [ "$LOCAL_MINUTE" -lt 45 ]; then
             echo "proceed=true" >> "$GITHUB_OUTPUT"
-            echo "Preparation window confirmed: $LOCAL_TIME"
+            echo "Preparation window confirmed: $(TZ=Europe/Madrid date +%H:%M)"
           else
             echo "proceed=false" >> "$GITHUB_OUTPUT"
-            echo "Ignoring UTC trigger outside Spanish preparation windows: $LOCAL_TIME"
+            echo "Ignoring UTC trigger outside the Spanish preparation windows: $(TZ=Europe/Madrid date +%H:%M)"
           fi
 
       - name: Manual runs publish immediately
